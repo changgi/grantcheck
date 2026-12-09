@@ -220,7 +220,11 @@ h1 em {
 .specimen__num { font: 700 40px/1 var(--serif); color: var(--navy); font-variant-numeric: tabular-nums; }
 .specimen__num .unit { font: 700 15px/1 var(--mono); color: var(--faint); margin-left: 2px; }
 .specimen__unit { font: 600 12.5px/1.45 var(--mono); color: var(--faint); }
-.mini { width: 100%; border-collapse: collapse; font-size: 14px; }
+.mini { width: 100%; border-collapse: collapse; font-size: 14px; table-layout: fixed; }
+.mini th, .mini td { overflow-wrap: anywhere; }
+.mini th:nth-child(1), .mini td:nth-child(1) { width: 56%; }
+.mini th:nth-child(2), .mini td:nth-child(2) { width: 23%; }
+.mini th:nth-child(3), .mini td:nth-child(3) { width: 21%; }
 .mini th {
   text-align: left;
   font: 700 11.5px/1.4 var(--mono);
