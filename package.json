@@ -1,0 +1,16 @@
+{
+  "name": "grantcheck",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Grantcheck — 보조금 집행·정산 대장의 교부 결정·용도와 변경·증빙·집행기한·자부담·이자·정산 2개월·기본 정보를 여덟 신호로 판정하는 정적 도구 (KO/EN, 전송 0)",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run --pool=forks",
+    "e2e": "python3 scripts/e2e_check.py",
+    "check": "python3 harness/check.py"
+  },
+  "devDependencies": {
+    "vitest": "^2.1.9"
+  }
+}

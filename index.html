@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grantcheck — 이 보조금은 정산될 수 있는가</title>
+<meta name="description" content="보조금 집행·정산 대장을 붙여넣으면 교부 결정, 용도와 변경, 증빙, 집행기한, 자부담, 이자와 잔액, 정산 2개월, 기본·종료를 여덟 신호로 판정하고 어느 사업이 어긋났는지 짚어 줍니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/grantcheck/">
+<meta name="theme-color" content="#f4f1e8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Grantcheck">
+<meta property="og:title" content="이 보조금은 정산될 수 있는가">
+<meta property="og:description" content="교부 결정·용도 외 사용·증빙·집행기한·자부담·이자·정산 2개월·1억 검증을 여덟 신호로. 대장은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/grantcheck/">
+<meta property="og:image" content="https://changgi.github.io/grantcheck/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Grantcheck 화면 — 보조사업별 점수와 여덟 신호 판정">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grantcheck — 이 보조금은 정산될 수 있는가">
+<meta name="twitter:description" content="용도 외 사용·증빙·집행기한·정산 기한을 한 화면에서. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/grantcheck/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #24523f; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+  #projects .legend li[data-k="watch"] i { background: #8a6410; }
+  #projects .legend li[data-k="tight"] i { background: #24523f; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Grantcheck 홈">
+      <span class="brand__mark" aria-hidden="true">GC</span>
+      <span class="brand__name"><b>Grantcheck</b><span>보조금 집행·정산 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">판정</a>
+      <a href="#projects">사업</a>
+      <a href="#fixes">할 일</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">One grant ledger, eight checks</p>
+      <h1 id="hero-title">이 보조금은<br>정산될 수 있는가</h1>
+      <p class="lede">보조금 집행·정산 대장을 그대로 넣으면 사업마다 여덟 신호 — 교부 결정, 용도와 변경 승인, 증빙, 집행기한, 자부담, 이자와 잔액, 정산 2개월, 기본 정보와 종료 — 를 견주어 어느 사업이 어긋났는지 가려냅니다. 어긋난 행 번호와 늦은 날수·초과 금액을 함께 적고, 고칠 순서를 남깁니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-bad" type="button">바로 판정하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>판정 신호</span></li>
+        <li><b>2개월</b><span>정산 기한</span></li>
+        <li><b>1억</b><span>검증 기준</span></li>
+        <li><b>0</b><span>전송</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 보조금 대장 판정 요약">
+      <div class="specimen__head">
+        <b>표본 · 한빛공원관리공단 2026년 대장</b>
+        <span>12행 · 17열</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">C</span>
+          <span class="specimen__num">73.1</span>
+          <span class="specimen__unit">/ 100<br>지적 19건</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호 가운데 넷">
+          <li data-on="0"><i></i>용도·변경</li>
+          <li data-on="0"><i></i>증빙</li>
+          <li data-on="1"><i></i>교부 결정</li>
+          <li data-on="0"><i></i>정산</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>사업</th><th>집행</th><th>판정</th></tr></thead>
+          <tbody>
+            <tr><td>시설 보수</td><td>초과 400만원</td><td>증빙 일부</td></tr>
+            <tr><td>마을 축제</td><td>0원</td><td>목적 외</td></tr>
+            <tr><td>취약계층 난방</td><td>1억 4,200만원</td><td>검증 누락</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>정산 적시 <b>5/12</b></span><span>자부담 이행 <b>10/12</b></span><span>지적 <b>19</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">보조금 집행·정산 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">머리글 한 줄과 사업마다 한 줄이면 됩니다. 쉼표와 탭을 모두 받고, 엑셀에서 복사한 표를 붙여넣어도 됩니다. 금액은 숫자로 적거나 “1억 2천만원”처럼 적어도 읽습니다. 증빙 칸에는 완비·일부·없음 또는 “12/14”처럼 적어 주세요. 대장은 브라우저 안에서만 읽습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>보조금 집행·정산 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-bad-2" type="button">표본 — 손볼 곳이 많은 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 요건을 갖춘 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">판정하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">보조금 집행·정산 대장</label>
+      <textarea id="doc-text" cols="120" rows="14" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 예 — 사업번호, 보조사업명, 보조사업자, 교부일, 교부금액, 집행기한, 집행액, 최종집행일, 증빙, 용도, 변경, 이자, 잔액, 종료일, 정산서제출일, 정산검증, 자부담. 열 이름이 조금 달라도 알아보고, 없는 열은 건너뜁니다.</p>
+    </div>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 판정</p>
+      <h2 id="score-title">이 대장은 집행·정산 요건을 갖췄나</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 보지 못하는 것(증빙의 진위, 집행의 실제 내용, 보조금 통장의 이자 계산, 변경 승인의 적법성)을 늘 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>보조금 집행·정산 정합 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="axes-note">—</span></div>
+        <div class="axes" id="axis-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="projects" class="sec" aria-labelledby="projects-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 사업</p>
+      <h2 id="projects-title">어느 사업부터 손볼까</h2>
+      <p class="sec__lede">막대 하나가 사업 하나이고, 길이는 그 행의 점수입니다. 점수가 낮은 행부터 고치면 대장 전체가 가장 빨리 올라갑니다. 90점 아래 행은 표시를 붙였습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head"><h3>행별 점수</h3><span class="panel__note" id="map-note">—</span></div>
+      <div class="sbar" id="row-chart" aria-live="polite"></div>
+      <ul class="legend">
+        <li data-k="ok"><i></i>90점 이상</li>
+        <li data-k="watch"><i></i>75–90점</li>
+        <li data-k="tight"><i></i>75점 미만</li>
+      </ul>
+      <ul class="vc-kpis">
+        <li><b id="k-rows">0</b><span>사업</span></li>
+        <li><b id="k-avg">—</b><span>행 평균</span></li>
+        <li><b id="k-worst">—</b><span>가장 낮은 행</span></li>
+        <li><b id="k-flagged">—</b><span>90점 미만</span></li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>용도·증빙·정산</h3>
+        <div class="toolbar__right">
+          <div class="segmented" role="group" aria-label="문제 유형 필터">
+            <button class="seg2" data-code="all" aria-pressed="true" type="button">전체</button>
+            <button class="seg2" data-code="use" aria-pressed="false" type="button">용도</button>
+            <button class="seg2" data-code="proof" aria-pressed="false" type="button">증빙</button>
+            <button class="seg2" data-code="settle" aria-pressed="false" type="button">정산</button>
+          </div>
+          <span class="panel__note" id="ident-note">—</span>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="grid grid--tight" id="ident-table">
+          <thead><tr><th>사업</th><th>용도</th><th>증빙</th><th>집행</th><th>정산</th><th>판정</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="hint" id="ident-hint">—</p>
+    </div>
+  </div>
+</section>
+
+<section id="fixes" class="sec sec--alt" aria-labelledby="fixes-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 할 일</p>
+      <h2 id="fixes-title">이번에 고칠 세 가지</h2>
+      <p class="sec__lede">점수를 가장 많이 잃은 신호부터 정합니다. 고친 뒤 같은 대장을 다시 넣어 점수와 지적 행 수가 어떻게 움직이는지 남기세요.</p>
+    </div>
+    <div class="fixes" id="fix-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(행 수, 금액 합계, 적용한 규칙과 그 근거)을 함께 적습니다. 이 보고서는 결산이나 감사를 대신하지 않고, 자체 점검 회의에 올릴 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec sec--alt" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>보조금은 다른 용도에 쓸 수 없다</h3>
+        <p>보조사업자는 법령과 교부 결정의 내용에 따라 선량한 관리자의 주의로 사업을 수행해야 하고, 보조금을 다른 용도에 사용하면 5년 이하 징역 또는 5천만원 이하 벌금에 처해집니다. 사업 내용이나 사업비를 바꿀 때는 교부 결정의 변경을 받아야 하므로, 변경이 적혀 있는데 승인이 없으면 높음으로 셉니다. 이 도구는 대장에 적힌 용도와 변경 여부만 읽고, 집행의 실제 내용이나 증빙의 진위는 알 수 없습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>실적 보고는 2개월, 1억 이상은 검증</h3>
+        <p>보조사업을 완료했거나 폐지 승인을 받았거나 회계연도가 끝났을 때는 정산보고서를 붙여 실적을 보고해야 하며, 기한은 그 사유가 생긴 날부터 2개월(지방자치단체는 3개월)입니다. 이 도구는 2개월을 기준으로 셉니다. 보조금 총액이 1억원 이상이면 감사인에게 정산보고서의 적정성 검증을 받아야 하고, 늦게 내면 다음 보조금에서 최대 50%까지 삭감될 수 있습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>붙여넣은 대장은 브라우저 안에서만 읽고, 판정이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 모두 가상 기관과 가상 보조사업자의 가상 사업이며, 실제 사업자나 금액과 관계가 없습니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>이 도구는 대장에 적힌 값만 봅니다. 증빙의 진위, 집행의 실제 내용, 보조금 통장의 이자 계산, 변경 승인의 적법성, 중요재산의 처분 승인은 확인하지 못합니다. 지방자치단체의 보조금은 지방재정법과 지방보조금 관리기준이 우선하고, 기관의 지침이 이 기준과 다르면 기관 지침을 먼저 따르세요. 이 페이지는 법률 자문이 아닙니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Grantcheck</strong>
+        <p>보조금 집행·정산 대장에서 교부 결정, 용도와 변경, 증빙, 집행기한, 자부담, 이자와 잔액, 정산 2개월, 기본·종료를 여덟 신호로 판정하고 어긋난 사업을 짚는 정적 페이지입니다. 대장을 저장하거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/grantcheck">GitHub 저장소</a>
+        <a href="https://github.com/changgi/grantcheck/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/grantcheck/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 기준</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#e6efe9;color:#1d3b34">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>
